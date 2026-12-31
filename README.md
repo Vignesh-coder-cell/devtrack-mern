@@ -65,7 +65,7 @@ devtrack-mern/
 ### 1. Clone the repository
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/devtrack-mern.git
+git clone https://github.com/Vignesh-coder-cell./devtrack-mern.git
 cd devtrack-mern
 ```
 
