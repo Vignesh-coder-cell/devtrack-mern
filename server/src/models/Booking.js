@@ -16,8 +16,6 @@ const bookingSchema = new mongoose.Schema(
     seats: { type: [String], required: true },
     totalAmount: { type: Number, required: true, min: 1 },
     bookingCode: { type: String, required: true, unique: true },
-    paymentId: { type: String, default: "" },
-    paymentMethod: { type: String, default: "" },
     status: { type: String, enum: ["confirmed"], default: "confirmed" }
   },
   { timestamps: true }

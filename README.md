@@ -1,6 +1,6 @@
 # ReelTime — Movie Ticket Booking
 
-ReelTime is a full-stack movie ticket booking demo built with MongoDB, Express, React, and Node.js. Browse a sample movie catalog, choose a cinema and showtime, select seats, and pay in Razorpay test mode.
+ReelTime is a full-stack movie ticket booking demo built with MongoDB, Express, React, and Node.js. Browse a sample movie catalog, choose a cinema and showtime, select seats, and book tickets directly.
 
 ## Features
 
@@ -9,19 +9,17 @@ ReelTime is a full-stack movie ticket booking demo built with MongoDB, Express, 
 - Sample movies and upcoming Chennai showtimes seeded when the database has no movie catalog or upcoming shows.
 - Real movie posters loaded from TMDB; trailers play in a YouTube dialog with a direct YouTube fallback.
 - Choose showtimes and seats on an interactive seat map.
-- Temporary server-side seat holds prevent two users from paying for the same seats.
-- Razorpay test-mode checkout with server-side order creation, signature verification, payment capture, and booking confirmation.
-- UPI and card payment options in Razorpay Checkout when enabled for the test account.
+- Server-side seat availability checks prevent two users from booking the same seats.
+- Book tickets immediately without a payment gateway.
 - See your confirmed bookings and booking codes.
-- Responsive interface; test mode does not move real funds.
+- Responsive interface.
 
 ## Technologies used
 
-- **MongoDB and Mongoose** for persistent users, movies, showtimes, seat holds, bookings, and payment attempts.
-- **Express.js and Node.js** for the REST API, authentication, booking workflows, and Razorpay integration.
+- **MongoDB and Mongoose** for persistent users, movies, showtimes, seat availability, and bookings.
+- **Express.js and Node.js** for the REST API, authentication, and booking workflows.
 - **React and Vite** for the responsive movie-booking interface.
 - **JWT and bcryptjs** for authenticated sessions and password hashing.
-- **Razorpay Checkout** for test-mode payments.
 
 ## Architecture
 
@@ -34,9 +32,8 @@ Express + Node.js server
        ▼
 MongoDB (Atlas or local)
 
-Payment flow:
-React → server creates Razorpay order → Razorpay Checkout
-      → server verifies signature/payment → booking is confirmed
+Booking flow:
+React → server checks and reserves seats → booking is confirmed
 ```
 
 ## Requirements
@@ -63,8 +60,6 @@ Copy-Item .env.example .env
 ```
 
 Set `MONGODB_URI` and a long random `JWT_SECRET` in `server/.env`. Keep this file private and do not commit it.
-
-For payments, create **test mode** API keys in the Razorpay Dashboard and set `RAZORPAY_KEY_ID` (`rzp_test_...`) and `RAZORPAY_KEY_SECRET` in `server/.env`. The backend rejects live keys. Never put the secret in the client or commit it. Razorpay Checkout offers the payment methods enabled for the test account; use Razorpay's current test UPI/card details from its [test mode documentation](https://razorpay.com/docs/payments/payments/test-card-upi-details/).
 
 Start the API:
 
@@ -96,12 +91,10 @@ Base URL: `http://localhost:5000/api`
 | POST | `/auth/register` | Public | Create an account |
 | POST | `/auth/login` | Public | Sign in and receive a JWT |
 | GET | `/movies` | Public | List movies with future showtimes; supports `search` and `genre` |
+| POST | `/bookings` | Bearer token | Book available seats and confirm tickets |
 | GET | `/bookings/me` | Bearer token | List the signed-in user's bookings |
-| POST | `/payments/orders` | Bearer token | Hold selected seats and create a Razorpay test order |
-| POST | `/payments/verify` | Bearer token | Verify and capture payment, then confirm the booking |
-| POST | `/payments/cancel` | Bearer token | Cancel pending checkout and release its seat hold |
 
-Order request:
+Booking request:
 
 ```json
 {
@@ -110,7 +103,7 @@ Order request:
 }
 ```
 
-Include the login token as `Authorization: Bearer <token>` for booking and payment endpoints. The server validates seat identifiers, caps an order at ten seats, calculates the total from the showtime price, and returns a conflict if a requested seat has already been booked or held. A seat hold expires after 15 minutes. A booking is confirmed only after the backend verifies the Razorpay signature and payment.
+Include the login token as `Authorization: Bearer <token>` for booking endpoints. The server validates seat identifiers, caps a booking at ten seats, calculates the total from the showtime price, and returns a conflict if a requested seat has already been booked or is temporarily held.
 
 ## Project layout
 
@@ -121,7 +114,7 @@ client/
   src/services/api.js         API requests
 server/
   src/models/                 User, movie, showtime, and booking schemas
-  src/routes/                 Authentication, movie, booking, and payment endpoints
+  src/routes/                 Authentication, movie, and booking endpoints
   src/middleware/             Authentication and error handling
   src/data/seedCatalog.js     Initial sample catalog and showtimes
 ```
@@ -140,7 +133,6 @@ Verified locally:
 - `GET /api/health` returns HTTP 200.
 - `GET /api/movies` returns 16 seeded movies.
 
-The payment flow has not been end-to-end verified. The current Razorpay test credentials are rejected by Razorpay; use a matching active test-mode key pair to test checkout.
 
 ## AI development experience — Code0
 
@@ -151,12 +143,11 @@ Possible activities to perform and document (these are suggestions, not claims o
 1. Ask Code0 to trace registration and login; independently verify the route and test sign-up/sign-in.
 2. Ask Code0 to review movie seeding and catalog search; independently inspect the seed data and verify the movie API response.
 3. Ask Code0 to review seat-hold conflict handling; independently inspect the booking flow and test the unavailable-seat response.
-4. Ask Code0 to explain payment signature verification; independently trace the server verification path and use valid Razorpay test credentials for a test transaction.
+4. Ask Code0 to explain the seat reservation flow; independently trace the server validation path and test the unavailable-seat response.
 5. Ask Code0 to review API error handling; independently trigger a safe invalid request and confirm the response.
 
 ## Demo limitations
 
 - Movie, cinema, and showtime data are sample records; there is no admin management screen or external catalog integration.
-- Checkout uses Razorpay test mode only. Test transactions do not move real funds; do not use live API keys.
 - Sample listings are inserted when the movie collection is empty.
 - Posters and trailers are loaded from their respective providers; internet access is required, and media remains the property of its owners. ReelTime is not endorsed or certified by TMDB.

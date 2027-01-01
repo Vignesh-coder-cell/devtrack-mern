@@ -1,12 +1,11 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowRight, CalendarDays, Check, ChevronDown, Clapperboard, Clock3,
-  Film, MapPin, Play, Search, ShieldCheck, Ticket, UserRound, X
+  Film, MapPin, Play, Search, Ticket, UserRound, X
 } from "lucide-react";
-import { bookingApi, movieApi, paymentApi } from "./services/api";
+import { bookingApi, movieApi } from "./services/api";
 import Login from "./login";
 
-const razorpayCheckoutUrl = "https://checkout.razorpay.com/v1/checkout.js";
 const seatRows = "ABCDEFGH".split("");
 const seatNumbers = Array.from({ length: 10 }, (_, index) => index + 1);
 const currency = new Intl.NumberFormat("en-IN", {
@@ -35,86 +34,6 @@ function timeLabel(value) {
   return new Date(value).toLocaleTimeString("en-IN", {
     hour: "numeric",
     minute: "2-digit"
-  });
-}
-
-function loadRazorpayCheckout() {
-  if (window.Razorpay) return Promise.resolve();
-
-  return new Promise((resolve, reject) => {
-    const script = document.createElement("script");
-    script.src = razorpayCheckoutUrl;
-    script.onload = () => window.Razorpay
-      ? resolve()
-      : reject(new Error("Razorpay Checkout could not be initialized."));
-    script.onerror = () => reject(new Error("Could not load Razorpay Checkout. Check your internet connection."));
-    document.body.appendChild(script);
-  });
-}
-
-function openRazorpayCheckout(order, movieTitle, user) {
-  return new Promise((resolve, reject) => {
-    let finished = false;
-    let cancelStarted = false;
-    let verificationStarted = false;
-    let checkout;
-
-    async function cancelAndReject(error) {
-      if (finished || cancelStarted) return;
-      cancelStarted = true;
-      try {
-        await paymentApi.cancel(order.orderId);
-        finished = true;
-        reject(error);
-      } catch (cancelError) {
-        finished = true;
-        reject(new Error(`${error.message} Seat hold release failed: ${cancelError.message}`));
-      }
-    }
-
-    try {
-      checkout = new window.Razorpay({
-        key: order.keyId,
-        amount: order.amount,
-        currency: order.currency,
-        name: "ReelTime",
-        description: `${movieTitle} movie tickets`,
-        order_id: order.orderId,
-        prefill: {
-          name: user?.name || "",
-          email: user?.email || ""
-        },
-        theme: { color: "#df3f52" },
-        modal: {
-          ondismiss: () => {
-            if (!verificationStarted) {
-              void cancelAndReject(new Error("Checkout cancelled. Your seat hold was released."));
-            }
-          }
-        },
-        handler: async (response) => {
-          verificationStarted = true;
-          try {
-            const result = await paymentApi.verify(response);
-            finished = true;
-            resolve(result);
-          } catch (error) {
-            finished = true;
-            reject(error);
-          }
-        }
-      });
-
-      checkout.on("payment.failed", (response) => {
-        void cancelAndReject(new Error(
-          response.error?.description || "Payment failed. Please try again."
-        ));
-        checkout.close();
-      });
-      checkout.open();
-    } catch (error) {
-      void cancelAndReject(error);
-    }
   });
 }
 
@@ -341,10 +260,9 @@ function BookingDialog({ movie, onClose, onConfirm, busy }) {
         <footer className="dialog-footer">
           <div><span>Total · {selectedSeats.length} {selectedSeats.length === 1 ? "seat" : "seats"}</span><strong>{currency.format((selectedShowtime?.price || 0) * selectedSeats.length)}</strong></div>
           <button className="button button-primary" disabled={busy || selectedSeats.length === 0} onClick={submitBooking}>
-            {busy ? "Opening secure checkout..." : "Continue to payment"}
+            {busy ? "Booking..." : "Book ticket"}
           </button>
         </footer>
-        <p className="simulation-note"><ShieldCheck size={14} /> Secure test checkout · Choose UPI or card in Razorpay</p>
       </section>
     </div>
   );
@@ -368,7 +286,7 @@ function TicketCard({ booking }) {
           <span><Ticket size={15} /> Seats {booking.seats.join(", ")}</span>
         </div>
       </div>
-      <div className="ticket-total"><span>{booking.bookingCode}</span><strong>{currency.format(booking.totalAmount)}</strong><small>PAID VIA {(booking.paymentMethod || "payment").toUpperCase()}</small></div>
+      <div className="ticket-total"><span>{booking.bookingCode}</span><strong>{currency.format(booking.totalAmount)}</strong><small>TOTAL</small></div>
     </article>
   );
 }
@@ -439,18 +357,7 @@ export default function App() {
   async function confirmBooking(details) {
     setBookingBusy(true);
     try {
-      const order = await paymentApi.createOrder(details);
-      try {
-        await loadRazorpayCheckout();
-      } catch (error) {
-        try {
-          await paymentApi.cancel(order.orderId);
-        } catch (cancelError) {
-          throw new Error(`${error.message} Seat hold release failed: ${cancelError.message}`);
-        }
-        throw error;
-      }
-      const result = await openRazorpayCheckout(order, activeMovie.title, user);
+      const result = await bookingApi.create(details);
       setNotice(result.message);
       setActiveMovie(null);
       setView("bookings");

@@ -42,20 +42,9 @@ export const authApi = {
 };
 
 export const bookingApi = {
-  getMine: () => request("/bookings/me")
-};
-
-export const paymentApi = {
-  createOrder: (booking) => request("/payments/orders", {
+  getMine: () => request("/bookings/me"),
+  create: (booking) => request("/bookings", {
     method: "POST",
     body: JSON.stringify(booking)
-  }),
-  verify: (payment) => request("/payments/verify", {
-    method: "POST",
-    body: JSON.stringify(payment)
-  }),
-  cancel: (orderId) => request("/payments/cancel", {
-    method: "POST",
-    body: JSON.stringify({ orderId })
   })
 };

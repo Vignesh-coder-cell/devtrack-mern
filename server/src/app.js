@@ -2,7 +2,6 @@ import express from "express";
 import cors from "cors";
 import movieRoutes from "./routes/movieRoutes.js";
 import bookingRoutes from "./routes/bookingRoutes.js";
-import paymentRoutes from "./routes/paymentRoutes.js";
 import { notFound, errorHandler } from "./middleware/errorMiddleware.js";
 import authRoutes from "./routes/authRoutes.js";
 
@@ -23,7 +22,6 @@ app.get("/api/health", (req, res) => {
 
 app.use("/api/movies", movieRoutes);
 app.use("/api/bookings", bookingRoutes);
-app.use("/api/payments", paymentRoutes);
 app.use(notFound);
 app.use(errorHandler);
 

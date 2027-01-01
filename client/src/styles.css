@@ -320,8 +320,6 @@ button:disabled { cursor: not-allowed; opacity: .56; }
 .dialog-footer > div span { color: #838c8b; font-size: 9px; }
 .dialog-footer > div strong { color: #1f2c31; font: 700 18px Manrope,sans-serif; }
 .dialog-footer .button { min-width: 175px; }
-.simulation-note { display: flex; align-items: center; justify-content: center; gap: 5px; margin: 13px 0 0; color: #919997; font-size: 9px; }
-.simulation-note svg { color: #55a47a; }
 
 @media (max-width: 900px) {
   .hero { padding-left: 7vw; }
