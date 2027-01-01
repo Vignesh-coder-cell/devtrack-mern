@@ -15,6 +15,30 @@ ReelTime is a full-stack movie ticket booking demo built with MongoDB, Express, 
 - See your confirmed bookings and booking codes.
 - Responsive interface; test mode does not move real funds.
 
+## Technologies used
+
+- **MongoDB and Mongoose** for persistent users, movies, showtimes, seat holds, bookings, and payment attempts.
+- **Express.js and Node.js** for the REST API, authentication, booking workflows, and Razorpay integration.
+- **React and Vite** for the responsive movie-booking interface.
+- **JWT and bcryptjs** for authenticated sessions and password hashing.
+- **Razorpay Checkout** for test-mode payments.
+
+## Architecture
+
+```text
+React + Vite client
+       │ JSON REST API (JWT for protected routes)
+       ▼
+Express + Node.js server
+       │ Mongoose
+       ▼
+MongoDB (Atlas or local)
+
+Payment flow:
+React → server creates Razorpay order → Razorpay Checkout
+      → server verifies signature/payment → booking is confirmed
+```
+
 ## Requirements
 
 - Node.js 18.18 or newer
@@ -101,6 +125,34 @@ server/
   src/middleware/             Authentication and error handling
   src/data/seedCatalog.js     Initial sample catalog and showtimes
 ```
+
+## Screenshots and demo
+
+![ReelTime sign-in screen](./docs/reeltime-login.png)
+
+This screenshot was captured from the running application. A hosted live demo is not currently available; follow the setup instructions above to run it locally.
+
+## Testing and verification
+
+Verified locally:
+
+- `npm run build` completes for the frontend.
+- `GET /api/health` returns HTTP 200.
+- `GET /api/movies` returns 16 seeded movies.
+
+The payment flow has not been end-to-end verified. The current Razorpay test credentials are rejected by Razorpay; use a matching active test-mode key pair to test checkout.
+
+## AI development experience — Code0
+
+**Not completed:** Code0 has not been used on this project yet. Do not treat the Code0 requirement as fulfilled until this section is replaced with 3–5 activities actually completed using the [Code0 VS Code extension](https://marketplace.visualstudio.com/items?itemName=frigga.code0). For each activity, record what you asked Code0 to do, how you independently verified the result, and the outcome.
+
+Possible activities to perform and document (these are suggestions, not claims of completed Code0 usage):
+
+1. Ask Code0 to trace registration and login; independently verify the route and test sign-up/sign-in.
+2. Ask Code0 to review movie seeding and catalog search; independently inspect the seed data and verify the movie API response.
+3. Ask Code0 to review seat-hold conflict handling; independently inspect the booking flow and test the unavailable-seat response.
+4. Ask Code0 to explain payment signature verification; independently trace the server verification path and use valid Razorpay test credentials for a test transaction.
+5. Ask Code0 to review API error handling; independently trigger a safe invalid request and confirm the response.
 
 ## Demo limitations
 

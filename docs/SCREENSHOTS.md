@@ -1,9 +1,7 @@
 # Screenshots
 
-Run the application locally and save screenshots in this folder:
+Screenshots are captured from the running ReelTime application:
 
-- `dashboard.png` – dashboard with sample tasks
-- `create-task.png` – create/edit task dialog
-- `filter-tasks.png` – search and filter controls in use
+- `reeltime-login.png` – sign-in screen
 
-Do not add fabricated screenshots. Capture the actual running application.
+Add screenshots of the movie catalog and booking flow when captured from a signed-in session. Do not include passwords, payment credentials, or personal information.
