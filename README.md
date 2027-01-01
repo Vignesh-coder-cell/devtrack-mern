@@ -1,211 +1,110 @@
-# DevTrack – Developer Task Management System
+# ReelTime — Movie Ticket Booking
 
-DevTrack is a full-stack task management application built with MongoDB, Express.js, React.js and Node.js. It helps a developer organise work, track progress, set priorities and manage deadlines from one dashboard.
+ReelTime is a full-stack movie ticket booking demo built with MongoDB, Express, React, and Node.js. Browse a sample movie catalog, choose a cinema and showtime, select seats, and pay in Razorpay test mode.
 
 ## Features
 
-- Create, view, update and delete tasks.
-- Set task title, description, priority, status and due date.
-- Search tasks by title or description.
-- Filter tasks by status and priority.
-- Dashboard summary for total, pending, in-progress and completed tasks.
-- Server-side validation and consistent API error responses.
-- Responsive React interface with loading, empty and error states.
+- Email/password registration and sign-in.
+- Search and filter a database-backed movie catalog.
+- Sample movies and upcoming Chennai showtimes seeded when the database has no movie catalog or upcoming shows.
+- Real movie posters loaded from TMDB; trailers play in a YouTube dialog with a direct YouTube fallback.
+- Choose showtimes and seats on an interactive seat map.
+- Temporary server-side seat holds prevent two users from paying for the same seats.
+- Razorpay test-mode checkout with server-side order creation, signature verification, payment capture, and booking confirmation.
+- UPI and card payment options in Razorpay Checkout when enabled for the test account.
+- See your confirmed bookings and booking codes.
+- Responsive interface; test mode does not move real funds.
 
-## Technology
+## Requirements
 
-| Layer | Technology |
-|---|---|
-| Frontend | React, Vite, JavaScript, CSS |
-| Backend | Node.js, Express.js |
-| Database | MongoDB, Mongoose |
-| API | REST, JSON |
-| Testing | Manual workflow checklist; API test instructions below |
-| Development | VS Code, Code0 extension, Git and GitHub |
-
-## Architecture
-
-```text
-devtrack-mern/
-├── client/                 # React frontend
-│   └── src/
-│       ├── components/     # Reusable UI components
-│       ├── services/       # API communication
-│       ├── App.jsx
-│       └── main.jsx
-└── server/                 # Express backend
-    ├── src/
-    │   ├── config/         # MongoDB connection
-    │   ├── controllers/    # Request handlers
-    │   ├── middleware/     # Error handling
-    │   ├── models/         # Mongoose schemas
-    │   ├── routes/         # REST endpoints
-    │   └── app.js
-    └── server.js
-```
-
-### Request flow
-
-1. A user interacts with the React interface.
-2. The frontend service sends an HTTP request to the Express REST API.
-3. Express routes the request to the relevant controller.
-4. The controller validates input and uses the Mongoose model.
-5. MongoDB stores or retrieves the task.
-6. The API returns a JSON response and React updates the interface.
-
-## Prerequisites
-
-- Node.js 18.18+ (Node.js 20 LTS recommended)
+- Node.js 18.18 or newer
 - npm
-- MongoDB local service or a MongoDB Atlas connection string
-- Git
+- MongoDB local service or a MongoDB Atlas URI
 
-## Setup and installation
+## Run locally
 
-### 1. Clone the repository
+### Clone the repository
 
 ```bash
 git clone https://github.com/Vignesh-coder-cell/devtrack-mern.git
 cd devtrack-mern
 ```
 
-### 2. Configure the backend
+### Configure the backend
 
-```bash
+```powershell
 cd server
 npm install
+Copy-Item .env.example .env
 ```
 
-Copy `.env.example` to `.env` and configure:
+Set `MONGODB_URI` and a long random `JWT_SECRET` in `server/.env`. Keep this file private and do not commit it.
 
-```env
-PORT=5000
-MONGODB_URI=mongodb://127.0.0.1:27017/devtrack
-CLIENT_ORIGIN=http://localhost:5173
-```
+For payments, create **test mode** API keys in the Razorpay Dashboard and set `RAZORPAY_KEY_ID` (`rzp_test_...`) and `RAZORPAY_KEY_SECRET` in `server/.env`. The backend rejects live keys. Never put the secret in the client or commit it. Razorpay Checkout offers the payment methods enabled for the test account; use Razorpay's current test UPI/card details from its [test mode documentation](https://razorpay.com/docs/payments/payments/test-card-upi-details/).
 
-For MongoDB Atlas, replace `MONGODB_URI` with your Atlas connection string. Keep `.env` private; never commit credentials.
+Start the API:
 
-### 3. Start the backend
-
-```bash
+```powershell
 npm run dev
 ```
 
-The API runs at `http://localhost:5000`. Check `http://localhost:5000/api/health`.
+The API listens on `http://localhost:5000`. Check `http://localhost:5000/api/health`.
 
-### 4. Configure and start the frontend
+### Start the frontend
 
-Open a second terminal:
+In another terminal:
 
-```bash
+```powershell
 cd client
 npm install
-```
-
-Create `client/.env`:
-
-```env
-VITE_API_URL=http://localhost:5000/api
-```
-
-Then run:
-
-```bash
 npm run dev
 ```
 
-Open the local URL printed by Vite (normally `http://localhost:5173`).
+Open the Vite URL (normally `http://localhost:5173`). Create an account on the sign-in screen, then browse and book.
 
-## API reference
+## API
 
 Base URL: `http://localhost:5000/api`
 
-| Method | Endpoint | Purpose |
-|---|---|---|
-| GET | `/health` | API and database health |
-| GET | `/tasks` | List tasks; supports `search`, `status`, `priority` query parameters |
-| GET | `/tasks/:id` | Get one task |
-| POST | `/tasks` | Create a task |
-| PUT | `/tasks/:id` | Update a task |
-| DELETE | `/tasks/:id` | Delete a task |
+| Method | Endpoint | Access | Purpose |
+|---|---|---|---|
+| GET | `/health` | Public | API health |
+| POST | `/auth/register` | Public | Create an account |
+| POST | `/auth/login` | Public | Sign in and receive a JWT |
+| GET | `/movies` | Public | List movies with future showtimes; supports `search` and `genre` |
+| GET | `/bookings/me` | Bearer token | List the signed-in user's bookings |
+| POST | `/payments/orders` | Bearer token | Hold selected seats and create a Razorpay test order |
+| POST | `/payments/verify` | Bearer token | Verify and capture payment, then confirm the booking |
+| POST | `/payments/cancel` | Bearer token | Cancel pending checkout and release its seat hold |
 
-Example create request:
+Order request:
 
 ```json
 {
-  "title": "Prepare for technical interview",
-  "description": "Revise JavaScript, React and REST APIs",
-  "priority": "high",
-  "status": "in-progress",
-  "dueDate": "2027-01-10"
+  "showtimeId": "MongoDB showtime ID",
+  "seats": ["B4", "B5"]
 }
 ```
 
-Valid priorities: `low`, `medium`, `high`.  
-Valid statuses: `todo`, `in-progress`, `completed`.
+Include the login token as `Authorization: Bearer <token>` for booking and payment endpoints. The server validates seat identifiers, caps an order at ten seats, calculates the total from the showtime price, and returns a conflict if a requested seat has already been booked or held. A seat hold expires after 15 minutes. A booking is confirmed only after the backend verifies the Razorpay signature and payment.
 
-## Validation and error handling
+## Project layout
 
-- Task title is required and has a maximum length.
-- Priority and status are restricted to supported values.
-- Invalid MongoDB IDs return a 400 response.
-- Missing tasks return a 404 response.
-- Invalid request bodies return a 400 response with a useful message.
-- Unexpected server errors are handled by central error middleware.
-- The frontend displays API errors and prevents empty task titles.
+```text
+client/
+  src/App.jsx                 Movie catalog, seat selection, and tickets
+  src/login.jsx               Registration and sign-in
+  src/services/api.js         API requests
+server/
+  src/models/                 User, movie, showtime, and booking schemas
+  src/routes/                 Authentication, movie, booking, and payment endpoints
+  src/middleware/             Authentication and error handling
+  src/data/seedCatalog.js     Initial sample catalog and showtimes
+```
 
-## Testing checklist
+## Demo limitations
 
-Run through these workflows after starting MongoDB, the backend and frontend:
-
-1. Create a task with all fields and verify it appears in the list.
-2. Try submitting a task without a title; verify validation prevents it.
-3. Edit a task and confirm the changed values persist after refresh.
-4. Change a task status and verify the dashboard counts update.
-5. Filter by status and priority.
-6. Search using a word from a task title or description.
-7. Delete a task and verify it disappears.
-8. Request a non-existent task ID and verify a 404 response.
-9. Stop MongoDB and verify the app reports a connection/API error instead of silently showing success.
-
-You can also test the API with Postman or Thunder Client using the endpoint table above.
-
-## Screenshots / demonstration
-
-Add your own screenshots after running the application:
-
-- `docs/dashboard.png`
-- `docs/create-task.png`
-- `docs/filter-tasks.png`
-
-A short screen recording can be uploaded to Google Drive or another shareable platform and linked here.
-
-## AI development experience – Code0
-
-The assessment specifically asks candidates to use the Code0 VS Code extension. Use Code0 during your own development and replace the example prompts below with the actual prompts, verification steps and outcomes from your session. Do not claim an activity you did not perform.
-
-Suggested activity log (complete this honestly):
-
-| # | Development activity | What I asked Code0 | What I independently verified | Final outcome |
-|---|---|---|---|---|
-| 1 | Understand project structure | Ask Code0 to explain the client/server folders and request flow. | Traced a task request from React service to Express controller and MongoDB model. | [Write your actual outcome] |
-| 2 | Backend API review | Ask Code0 to review task CRUD routes and validation. | Sent valid and invalid requests using Postman/Thunder Client. | [Write your actual outcome] |
-| 3 | Frontend component improvement | Ask Code0 to review the task form and list components. | Tested required fields, edit flow and responsive layout in the browser. | [Write your actual outcome] |
-| 4 | Debugging | Ask Code0 to help investigate an error you actually encounter. | Reproduced the issue, checked logs and retested the corrected workflow. | [Write your actual outcome] |
-| 5 | Test/documentation review | Ask Code0 to suggest missing test cases and README improvements. | Executed the checklist and updated documentation based on actual results. | [Write your actual outcome] |
-
-## Known limitations
-
-- This assessment version is a single-user task manager and does not include authentication or role-based access control.
-- Tasks are stored in one MongoDB collection.
-- Automated end-to-end browser tests are not included; use the documented manual checklist and API client tests.
-- Add authentication and deployment configuration if extending this into a production application.
-
-## Author
-
-**Vignesh GN**  
-MERN Stack Practical Assessment – Frigga Cloud Labs
-
----
-Before submission, replace `YOUR_USERNAME`, add screenshots, complete the Code0 activity log with real observations, and verify the project on your own machine.
+- Movie, cinema, and showtime data are sample records; there is no admin management screen or external catalog integration.
+- Checkout uses Razorpay test mode only. Test transactions do not move real funds; do not use live API keys.
+- Sample listings are inserted when the movie collection is empty.
+- Posters and trailers are loaded from their respective providers; internet access is required, and media remains the property of its owners. ReelTime is not endorsed or certified by TMDB.

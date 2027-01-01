@@ -1,0 +1,110 @@
+
+* {
+    box-sizing: border-box;
+}
+
+.login-container {
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 18px;
+    background:
+        radial-gradient(ellipse at 75% 25%, #753b32 0, transparent 38%),
+        linear-gradient(135deg, #11191f, #252323 60%, #40231f);
+    font-family: "DM Sans", sans-serif;
+}
+
+.login-box {
+    background: #fbfaf7;
+    padding: 40px;
+    width: min(380px, calc(100vw - 32px));
+    border: 1px solid #ffffff24;
+    border-radius: 12px;
+    box-shadow: 0 22px 65px rgba(0,0,0,0.35);
+}
+
+.login-box h1 {
+    text-align: center;
+    color: #202b30;
+    font: 800 32px Manrope, sans-serif;
+    letter-spacing: -1.5px;
+}
+
+.login-box p {
+    text-align: center;
+    color: #777f80;
+    font-size: 12px;
+}
+
+.login-box label {
+    display: block;
+    margin-top: 18px;
+    color: #4a5557;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.login-box input {
+    width: 100%;
+    padding: 12px;
+    margin-top: 8px;
+    border: 1px solid #deded8;
+    border-radius: 6px;
+    color: #243035;
+    background: #fff;
+    font-size: 12px;
+}
+
+.login-box input:focus {
+    outline: 2px solid #f4c3b4;
+    border-color: #df6246;
+}
+
+.login-box button {
+    width: 100%;
+    margin-top: 25px;
+    padding: 13px;
+    border: none;
+    background: #df6246;
+    color: white;
+    font-size: 13px;
+    font-weight: 700;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.login-box button:disabled {
+    opacity: 0.7;
+    cursor: wait;
+}
+
+.login-box button:hover {
+    background: #c94f35;
+}
+
+.login-box .auth-switch {
+    margin-bottom: 0;
+}
+
+.login-box .auth-switch-button {
+    width: auto;
+    margin: 0;
+    padding: 0;
+    background: transparent;
+    color: #cf573c;
+    font-weight: bold;
+}
+
+.login-box .auth-switch-button:hover {
+    background: transparent;
+    text-decoration: underline;
+}
+
+.error {
+    color: #b23e2c !important;
+}
+
+.success {
+    color: #16834b !important;
+}
