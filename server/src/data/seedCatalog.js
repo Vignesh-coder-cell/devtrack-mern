@@ -185,8 +185,8 @@ const sampleMovies = [
 ];
 
 const cinemas = [
-  { cinema: "Luma Cinemas", auditorium: "Screen 1", city: "Chennai" },
-  { cinema: "Grand Screen", auditorium: "Screen 3", city: "Chennai" }
+  { cinema: "Luma Cinemas", auditorium: "Screen 1", city: "Bengaluru" },
+  { cinema: "Grand Screen", auditorium: "Screen 3", city: "Bengaluru" }
 ];
 
 export async function seedCatalog() {
@@ -204,6 +204,11 @@ export async function seedCatalog() {
         { title: movie.title },
         { $set: { posterUrl: movie.posterUrl, trailerKey: movie.trailerKey } }
       ))
+  );
+
+  await Showtime.updateMany(
+    { cinema: { $in: cinemas.map(({ cinema }) => cinema) }, city: "Chennai" },
+    { $set: { city: "Bengaluru" } }
   );
 
   const now = new Date();

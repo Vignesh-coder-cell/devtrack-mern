@@ -204,7 +204,7 @@ function BookingDialog({ movie, onClose, onConfirm, busy }) {
         </div>
 
         <div className="booking-step">
-          <h3><MapPin size={17} /> Chennai cinemas</h3>
+          <h3><MapPin size={17} /> Bengaluru cinemas</h3>
           {dateShowtimes.length ? (
             <div className="showtime-list">
               {dateShowtimes.map((showtime) => (
@@ -408,7 +408,7 @@ export default function App() {
           <button className={view === "bookings" ? "active" : ""} onClick={() => setView("bookings")}>My tickets</button>
         </nav>
         <div className="header-account">
-          <span className="location-label"><MapPin size={14} /> Chennai</span>
+          <span className="location-label"><MapPin size={14} /> Bengaluru</span>
           <span className="account-name"><UserRound size={15} /> {user?.name || "Moviegoer"}</span>
           <button className="signout-button" onClick={signOut}>Sign out</button>
         </div>

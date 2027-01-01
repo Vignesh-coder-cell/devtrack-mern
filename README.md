@@ -6,7 +6,7 @@ ReelTime is a full-stack movie ticket booking demo built with MongoDB, Express, 
 
 - Email/password registration and sign-in.
 - Search and filter a database-backed movie catalog.
-- Sample movies and upcoming Chennai showtimes seeded when the database has no movie catalog or upcoming shows.
+- Sample movies and upcoming Bengaluru showtimes seeded when the database has no movie catalog or upcoming shows.
 - Real movie posters loaded from TMDB; trailers play in a YouTube dialog with a direct YouTube fallback.
 - Choose showtimes and seats on an interactive seat map.
 - Server-side seat availability checks prevent two users from booking the same seats.
