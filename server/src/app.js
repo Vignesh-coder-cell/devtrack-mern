@@ -16,7 +16,7 @@ app.use("/api/auth", authRoutes);
 app.get("/api/health", (req, res) => {
   res.status(200).json({
     success: true,
-    message: "ReelTime movie booking API is running"
+    message: "CineBook movie booking API is running"
   });
 });
 

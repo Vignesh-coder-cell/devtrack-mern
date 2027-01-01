@@ -401,7 +401,7 @@ export default function App() {
       <header className="site-header">
         <a className="cinema-brand" href="#" onClick={(event) => { event.preventDefault(); setView("movies"); }}>
           <span className="brand-icon"><Clapperboard size={20} /></span>
-          <span>reel<span>time</span></span>
+          <span>cine<span>book</span></span>
         </a>
         <nav className="main-nav" aria-label="Main navigation">
           <button className={view === "movies" ? "active" : ""} onClick={() => setView("movies")}>Movies</button>

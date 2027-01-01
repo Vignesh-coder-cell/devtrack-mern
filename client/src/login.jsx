@@ -41,7 +41,7 @@ function Login({ onLogin }) {
         <div className="login-container">
             <div className="login-box">
 
-                <h1>ReelTime</h1>
+                <h1>CineBook</h1>
                 <p>{mode === "login" ? "Sign in to find your next movie night." : "Create an account to start booking."}</p>
 
                 <form onSubmit={handleSubmit}>

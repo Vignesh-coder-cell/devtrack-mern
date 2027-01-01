@@ -1,6 +1,6 @@
 # Screenshots
 
-Screenshots are captured from the running ReelTime application:
+Screenshots are captured from the running CineBook application:
 
 - `reeltime-login.png` – sign-in screen
 

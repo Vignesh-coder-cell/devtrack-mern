@@ -1,6 +1,6 @@
-# ReelTime — Movie Ticket Booking
+# CineBook — Online Movie Ticket Booking and Seat Reservation System
 
-ReelTime is a full-stack movie ticket booking demo built with MongoDB, Express, React, and Node.js. Browse a sample movie catalog, choose a cinema and showtime, select seats, and book tickets directly.
+CineBook is a full-stack movie ticket booking demo built with MongoDB, Express, React, and Node.js. Browse a sample movie catalog, choose a Bengaluru cinema and showtime, select seats, and book tickets directly.
 
 ## Features
 
@@ -121,7 +121,7 @@ server/
 
 ## Screenshots and demo
 
-![ReelTime sign-in screen](./docs/reeltime-login.png)
+![CineBook sign-in screen](./docs/reeltime-login.png)
 
 This screenshot was captured from the running application. A hosted live demo is not currently available; follow the setup instructions above to run it locally.
 
@@ -150,4 +150,4 @@ Possible activities to perform and document (these are suggestions, not claims o
 
 - Movie, cinema, and showtime data are sample records; there is no admin management screen or external catalog integration.
 - Sample listings are inserted when the movie collection is empty.
-- Posters and trailers are loaded from their respective providers; internet access is required, and media remains the property of its owners. ReelTime is not endorsed or certified by TMDB.
+- Posters and trailers are loaded from their respective providers; internet access is required, and media remains the property of its owners. CineBook is not endorsed or certified by TMDB.

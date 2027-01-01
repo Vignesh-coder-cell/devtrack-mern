@@ -17,7 +17,7 @@ async function startServer() {
     await seedCatalog();
 
     app.listen(PORT, HOST, () => {
-      console.log(`ReelTime API listening on http://localhost:${PORT}`);
+      console.log(`CineBook API listening on http://localhost:${PORT}`);
     });
   } catch (error) {
     console.error("Failed to start server:", error.message);
