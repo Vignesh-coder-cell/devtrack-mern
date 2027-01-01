@@ -17,6 +17,12 @@ async function request(path, options = {}) {
   }
 
   const payload = await response.json().catch(() => ({}));
+  if (response.status === 401 && token) {
+    localStorage.removeItem("token");
+    localStorage.removeItem("user");
+    window.dispatchEvent(new Event("auth:session-expired"));
+    throw new Error("Your session expired. Please sign in again.");
+  }
   if (!response.ok) throw new Error(payload.message || "Something went wrong");
   return payload;
 }

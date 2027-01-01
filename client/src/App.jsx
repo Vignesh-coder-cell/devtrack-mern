@@ -343,6 +343,20 @@ export default function App() {
   }, [loggedIn, view, loadBookings]);
 
   useEffect(() => {
+    function handleSessionExpired() {
+      setLoggedIn(false);
+      setUser(null);
+      setBookings([]);
+      setActiveMovie(null);
+      setActiveTrailer(null);
+      setView("movies");
+    }
+
+    window.addEventListener("auth:session-expired", handleSessionExpired);
+    return () => window.removeEventListener("auth:session-expired", handleSessionExpired);
+  }, []);
+
+  useEffect(() => {
     if (!notice) return undefined;
     const timer = setTimeout(() => setNotice(""), 3500);
     return () => clearTimeout(timer);
